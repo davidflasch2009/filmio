@@ -282,6 +282,7 @@ function FilmApp({ account, onSignOut }: { account: string; onSignOut: () => voi
       status: "watched",
       rating: result.rating,
       answers: result.answers,
+      questionVersion: 2,
       addedAt: existing?.addedAt ?? now,
       // Beim ersten Markieren als gesehen = heute. Neu-Bewerten ändert das Datum nicht
       // (auch nicht bei importierten Filmen ohne bekanntes Datum).
@@ -554,7 +555,7 @@ function FilmApp({ account, onSignOut }: { account: string; onSignOut: () => voi
             key={`rerate-${film.tmdbId}`}
             film={{ ...film, answers: null }}
             onCancel={() => setRerate(null)}
-            onSave={(result) => finishRerate(film, result.rating, () => persist(() => updateFilm(film.tmdbId, { rating: result.rating, answers: result.answers, fromNotes: false })))}
+            onSave={(result) => finishRerate(film, result.rating, () => persist(() => updateFilm(film.tmdbId, { rating: result.rating, answers: result.answers, questionVersion: 2, fromNotes: false })))}
             onSaveWithoutRating={() => finishRerate(film, null, () => persist(() => updateFilm(film.tmdbId, { rating: null, answers: null, fromNotes: false })))}
             showHelp={settings.questionHelp}
             skipLabel="Weiß ich nicht mehr"

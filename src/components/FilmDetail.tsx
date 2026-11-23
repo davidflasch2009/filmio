@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import type { Answer, Film, MyCinema, Service } from "../types"
-import { QUESTIONS } from "../lib/scoring"
+import { questionsFor } from "../lib/scoring"
 import { formatDate, formatRating, formatRuntime, localDateStamp } from "../lib/format"
 import { formatUpcomingLong, upcomingRelease } from "../lib/release"
 import { newFilm } from "../lib/storage"
@@ -507,7 +507,7 @@ export default function FilmDetail({
               <>
                 <p className="d-sub">Antwortprofil · Ja {counts.ja} · Neutral {counts.neutral} · Nein {counts.nein}</p>
                 <ol className="answer-profile">
-                  {QUESTIONS.map((q, i) => {
+                  {questionsFor(film).map((q, i) => {
                     const a = film.answers![i]
                     return (
                       <li key={q} className={`profile-${a}`}>

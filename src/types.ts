@@ -12,6 +12,7 @@ export interface Film {
   status: Status
   rating: number | null           // 0.5–5.0, nur bei "watched"
   answers: Answer[] | null        // Länge 15, Reihenfolge = QUESTIONS
+  questionVersion?: 2             // Fehlt bei Antworten aus dem bisherigen Fragebogen.
   note: string
   addedAt: string                 // ISO-Datum
   watchedAt: string | null        // ISO-Datum, wenn als gesehen markiert

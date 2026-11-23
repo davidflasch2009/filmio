@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from "react"
 import type { Film } from "../types"
-import { QUESTIONS } from "../lib/scoring"
+import { hasComparableAnswer, QUESTIONS, questionsFor } from "../lib/scoring"
 import { formatRating } from "../lib/format"
 import type { TmdbListItem } from "../lib/tmdb"
 import { useSwipeBack } from "../hooks/useSwipeBack"
@@ -123,13 +123,24 @@ export default function StatsView({ films, onClose, onOpen }: Props) {
 
     // Welche Fragen beantwortest du am häufigsten mit Ja? (nur per Fragebogen bewertete Filme)
     const answered = watched.filter((f) => f.answers)
-    const questions: BarRow[] = answered.length < 3 ? [] : QUESTIONS
-      .map((q, i) => ({ q, share: answered.filter((f) => f.answers![i] === "ja").length / answered.length }))
+    const totals = new Map<string, { yes: number; count: number }>()
+    for (const film of answered) {
+      questionsFor(film).forEach((label, index) => {
+        const q = hasComparableAnswer(film, index) ? QUESTIONS[index] : label
+        const total = totals.get(q) ?? { yes: 0, count: 0 }
+        total.count++
+        if (film.answers![index] === "ja") total.yes++
+        totals.set(q, total)
+      })
+    }
+    const questions: BarRow[] = [...totals]
+      .filter(([, total]) => total.count >= 3)
+      .map(([q, { yes, count }]) => ({ q, share: yes / count, count }))
       .sort((a, b) => b.share - a.share)
       .slice(0, 5)
-      .map(({ q, share }) => ({
+      .map(({ q, share, count }) => ({
         key: q, label: q, value: share, figure: `${Math.round(share * 100)} %`,
-        title: `${q} – Ja bei ${Math.round(share * 100)} % von ${answered.length} Filmen`,
+        title: `${q} – Ja bei ${Math.round(share * 100)} % von ${count} Filmen`,
       }))
 
     const best = [...rated]

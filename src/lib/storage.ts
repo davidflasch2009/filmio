@@ -102,6 +102,7 @@ function checkFilm(x: unknown): FilmCheck {
   if (!(f.answers === null || (Array.isArray(f.answers) && f.answers.length === QUESTIONS.length &&
       f.answers.every((a) => ANSWERS.includes(a as Answer)))))
     return fail("answers", `${QUESTIONS.length} Antworten (ja/neutral/nein) oder null`)
+  if (f.questionVersion !== undefined && f.questionVersion !== 2) return fail("questionVersion", "2 oder nicht gesetzt")
   if (typeof f.note !== "string") return fail("note", "Text")
   if (!isIsoDate(f.addedAt)) return fail("addedAt", "ISO-Datum")
   if (!(f.watchedAt === null || isIsoDate(f.watchedAt))) return fail("watchedAt", "ISO-Datum oder null")
@@ -130,6 +131,7 @@ function checkFilm(x: unknown): FilmCheck {
       status: f.status as Status,
       rating: f.rating,
       answers: f.answers === null ? null : [...(f.answers as Answer[])],
+      ...(f.answers && f.questionVersion === 2 ? { questionVersion: 2 as const } : {}),
       note: f.note,
       addedAt: f.addedAt,
       watchedAt: f.watchedAt,

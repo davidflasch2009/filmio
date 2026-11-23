@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import type { Answer, Film } from "../types"
-import { QUESTION_HELP, QUESTIONS, scoreFromAnswers } from "../lib/scoring"
+import { hasComparableAnswer, QUESTION_HELP, QUESTIONS, scoreFromAnswers } from "../lib/scoring"
 import { formatRating } from "../lib/format"
 import { starFillPercent } from "../lib/stars"
 import { backdropUrl, posterUrl } from "../lib/tmdb"
@@ -13,7 +13,7 @@ export interface RatingResult {
 }
 
 interface Props {
-  film: Pick<Film, "title" | "answers" | "posterPath" | "backdropPath">
+  film: Pick<Film, "title" | "answers" | "questionVersion" | "posterPath" | "backdropPath">
   onCancel: () => void
   /** Wird nach der Sterne-Enthüllung aufgerufen. */
   onSave: (result: RatingResult) => void
@@ -205,7 +205,7 @@ export default function RatingFlow({ film, onCancel, onSave, onSaveWithoutRating
                 </button>
               ))}
             </div>
-            {previous && <p className="hint question-previous">Letztes Mal: {LABEL[previous[step]]}</p>}
+            {previous && hasComparableAnswer(film, step) && <p className="hint question-previous">Letztes Mal: {LABEL[previous[step]]}</p>}
             <div className="question-nav">
               <button type="button" className="text-btn" onClick={back} disabled={step === 0}><IconChevronLeft />Zurück</button>
               {answers[step] !== undefined && step < total - 1 ? (
