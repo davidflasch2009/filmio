@@ -69,6 +69,17 @@ Einmalig einrichten:
   Der öffentliche VAPID-Schlüssel steht in `src/lib/push.ts`.
 - Auf dem iPhone nur, wenn filmio auf dem Home-Bildschirm liegt (iOS 16.4+).
 
+## Filmabend (gemeinsam swipen)
+
+- Watchlist → Personen-Knopf: Filter wählen (Genres, Länge, Streaming-Dienste), Link teilen, Runde starten.
+  Passende Watchlist-Filme wechseln sich mit TMDB-Vorschlägen ab; alle sehen dieselben Filme in derselben Reihenfolge.
+- Gäste öffnen `…/filmio/#/abend/<code>`, geben einen Spitznamen ein – ohne Konto. Ihr Platz bleibt im Browser gespeichert.
+- Treffer, sobald alle (mindestens zwei) bei einem Film nach rechts gewischt haben. Wer 30 Sekunden keine Verbindung hat,
+  wird dem Gastgeber gemeldet (Entfernen / Warten). „Runde schließen“ macht den Link ungültig.
+- Server: [`supabase/party.sql`](supabase/party.sql) (einmalig im SQL-Editor ausführen). Alles läuft über Funktionen,
+  die Tabellen selbst sind für niemanden lesbar. Jedes Handy fragt alle 2,5 s nach dem Stand.
+- Beim Entwickeln: `#/abend/demo` (Gastgeber) und `#/abend/demo-gast` zeigen den Ablauf ohne Server, mit simulierten Freunden.
+
 ## Daten & Backup
 
 - Gespeichert wird in `localStorage` unter dem Schlüssel `filmio.v1` (`{ version: 1, films: [...] }`).

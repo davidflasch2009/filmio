@@ -7,7 +7,7 @@ import { partAsFilm, waitingFor, type SeriesCache, type Waiting } from "../lib/s
 import FilmCard from "./FilmCard"
 import FilterChip from "./FilterChip"
 import ViewHeader from "./ViewHeader"
-import { IconBookmark, IconDice, IconFlagFilled, IconTv } from "./Icons"
+import { IconBookmark, IconDice, IconFlagFilled, IconTv, IconUsers } from "./Icons"
 
 interface Props {
   films: Film[]
@@ -27,6 +27,8 @@ interface Props {
   onAddPart: (film: Film) => void
   onFindFilms: () => void
   onRandom: () => void
+  /** Filmabend: mit Freunden per Link gemeinsam swipen. */
+  onParty: () => void
   onOpenServices: () => void
 }
 
@@ -37,7 +39,7 @@ function serviceLogos(list: Service[] | undefined) {
   return (list ?? []).filter((s) => s.logoPath).map((s) => ({ src: smallImageUrl(s.logoPath, "w92")!, name: s.name }))
 }
 
-export default function WatchlistView({ films, region, services, streams, cinema, programme, series, seriesStart, onOpen, onAddPart, onFindFilms, onRandom, onOpenServices }: Props) {
+export default function WatchlistView({ films, region, services, streams, cinema, programme, series, seriesStart, onOpen, onAddPart, onFindFilms, onRandom, onParty, onOpenServices }: Props) {
   const [streamOnly, setStreamOnly] = useState(false)
   const [tag, setTag] = useState("")
 
@@ -98,10 +100,17 @@ export default function WatchlistView({ films, region, services, streams, cinema
       <ViewHeader
         id="watchlist-heading"
         title="Watchlist"
-        action={available.length > 0 && (
-          <button type="button" className="round-btn accent-btn" onClick={onRandom} aria-label="Zufälligen Film vorschlagen" title="Zufälliger Film">
-            <IconDice />
-          </button>
+        action={(
+          <>
+            <button type="button" className="round-btn" onClick={onParty} aria-label="Filmabend mit Freunden" title="Filmabend">
+              <IconUsers />
+            </button>
+            {available.length > 0 && (
+              <button type="button" className="round-btn accent-btn" onClick={onRandom} aria-label="Zufälligen Film vorschlagen" title="Zufälliger Film">
+                <IconDice />
+              </button>
+            )}
+          </>
         )}
       >
         {(available.length > 0 || tag !== "") && (

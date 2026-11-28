@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import type { Film, MyCinema, Service, Store } from "./types"
 import { addFilm, cleanTags, load, newFilm, removeFilm, setCinema, setSeriesStart, setServices, STORAGE_KEY, updateFilm, updateMany, type ImportResult } from "./lib/storage"
 import { formatRating } from "./lib/format"
@@ -29,6 +29,13 @@ import StatsView from "./components/StatsView"
 import LoginScreen from "./components/LoginScreen"
 import { loadSession, onSessionChange, signOut, type Session } from "./lib/cloud"
 import { resetSyncState, startSync } from "./lib/sync"
+import PartyHost from "./components/party/PartyHost"
+import { usePartyBuilder } from "./hooks/usePartyBuilder"
+import PartyScreen from "./components/party/PartyScreen"
+import { partyCodeFromUrl, serverParty } from "./lib/party"
+
+/** Nur beim Entwickeln: #/abend/demo (Gastgeber) und #/abend/demo-gast zeigen den Filmabend ohne Server. */
+const PartyDemo = import.meta.env.DEV ? lazy(() => import("./components/party/PartyDemo")) : null
 
 /** Zeitstempel für neue Einträge (außerhalb der Komponente, damit klar ist: nur in Ereignissen benutzt). */
 const nowIso = () => new Date().toISOString()
@@ -73,17 +80,40 @@ interface Toast {
   undo?: () => void
 }
 
-/** Ohne Anmeldung keine App: erst der Anmelde-Bildschirm, danach filmio. */
+/** Ohne Anmeldung keine App: erst der Anmelde-Bildschirm, danach filmio. Ausnahme: der Link zu einem Filmabend. */
 export default function App() {
   const [session, setSession] = useState<Session | null>(loadSession)
+  const [partyCode, setPartyCode] = useState(() => partyCodeFromUrl())
   useViewportFix()
 
   // Abgelaufene Anmeldung (oder Abmelden auf diesem Gerät) → zurück zum Anmelde-Bildschirm.
   useEffect(() => onSessionChange(setSession), [])
   const signedOut = useCallback(() => setSession(null), [])
 
+  // Link zu einem Filmabend geöffnet, während filmio schon lief.
+  useEffect(() => {
+    const onHash = () => setPartyCode(partyCodeFromUrl())
+    window.addEventListener("hashchange", onHash)
+    return () => window.removeEventListener("hashchange", onHash)
+  }, [])
+
+  if (partyCode) {
+    if (PartyDemo && partyCode.startsWith("demo")) return <Suspense fallback={null}><PartyDemo guest={partyCode === "demo-gast"} /></Suspense>
+    if (!session) return <PartyScreen api={serverParty} code={partyCode} />
+    const leave = () => { window.history.replaceState(null, "", window.location.pathname); setPartyCode(null) }
+    return <SignedInParty code={partyCode} onLeave={leave} />
+  }
   if (!session) return <LoginScreen onSignedIn={setSession} />
   return <FilmApp account={session.name} onSignOut={signedOut} />
+}
+
+/** Filmabend-Link auf einem angemeldeten Gerät (z.B. der Gastgeber im Browser): mit Watchlist zum Nachladen. */
+function SignedInParty({ code, onLeave }: { code: string; onLeave: () => void }) {
+  const [store] = useState<Store>(load)
+  const [settings] = useState(loadSettings)
+  const services = useMemo<Service[]>(() => store.services?.list ?? [], [store.services])
+  const builder = usePartyBuilder(store.films, services, settings.region)
+  return <PartyScreen api={serverParty} code={code} builder={builder} onMinimize={onLeave} />
 }
 
 function FilmApp({ account, onSignOut }: { account: string; onSignOut: () => void }) {
@@ -103,6 +133,8 @@ function FilmApp({ account, onSignOut }: { account: string; onSignOut: () => voi
   const [toast, setToast] = useState<Toast | null>(null)
   /** Zufallsvorschlag aus der Watchlist geöffnet. */
   const [picking, setPicking] = useState(false)
+  /** Filmabend (gemeinsam swipen) geöffnet. */
+  const [partyOpen, setPartyOpen] = useState(false)
   /** Nachbewerten: aktueller Film; last = gerade bewertet (Vergleich wird gezeigt). */
   const [rerate, setRerate] = useState<{ id: number; last: { film: Film; before: number; after: number | null } | null } | null>(null)
   const online = useOnline()
@@ -198,7 +230,7 @@ function FilmApp({ account, onSignOut }: { account: string; onSignOut: () => voi
     return () => clearTimeout(t)
   }, [toast])
 
-  const overlayOpen = details.length > 0 || rating !== null || rerate !== null || picking || statsOpen || servicesOpen || listsOpen || cinemaOpen || person !== null
+  const overlayOpen = details.length > 0 || rating !== null || rerate !== null || picking || partyOpen || statsOpen || servicesOpen || listsOpen || cinemaOpen || person !== null
   useEffect(() => {
     document.body.classList.toggle("no-scroll", overlayOpen)
   }, [overlayOpen])
@@ -456,6 +488,7 @@ function FilmApp({ account, onSignOut }: { account: string; onSignOut: () => voi
             onAddPart={(film) => void addPartToWatchlist(film)}
             onFindFilms={() => changeTab("search")}
             onRandom={() => setPicking(true)}
+            onParty={() => setPartyOpen(true)}
             onOpenServices={() => setServicesOpen(true)}
           />
         </div>
@@ -585,6 +618,10 @@ function FilmApp({ account, onSignOut }: { account: string; onSignOut: () => voi
           onOpen={(film, saved) => { setPicking(false); setDetails([{ tmdbId: film.tmdbId, draft: saved ? null : film }]) }}
           onAddToWatchlist={addToWatchlist}
         />
+      )}
+
+      {partyOpen && (
+        <PartyHost account={account} films={store.films} services={services} region={region} onClose={() => setPartyOpen(false)} />
       )}
 
       {toast && (

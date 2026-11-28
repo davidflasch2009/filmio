@@ -102,6 +102,8 @@ function errorMessage(status: number, body: unknown): string {
   if (/bereits einen Account/i.test(text) || code === "user_already_exists") return "Es gibt schon einen Account – bitte anmelden."
   if (code === "weak_password" || /password should be/i.test(text)) return "Das Passwort ist zu kurz (mindestens 6 Zeichen)."
   if (status === 429 || code === "over_request_rate_limit") return "Zu viele Versuche – bitte kurz warten."
+  // Eigene Meldungen aus den Datenbank-Funktionen („filmio: …“) unverändert zeigen.
+  if (text.startsWith("filmio: ")) return text.slice(8)
   if (status >= 500) return "Der Server antwortet gerade nicht. Bitte später noch einmal versuchen."
   return `Unerwartete Antwort vom Server (${status}).`
 }
@@ -259,6 +261,20 @@ export async function remoteRev(): Promise<number | null> {
 export async function pushRemote(data: unknown, rev: number): Promise<number | null> {
   const r = await authed<number | null>("/rest/v1/rpc/filmio_save", { method: "POST", body: { p_data: data, p_rev: rev } })
   return r === null ? null : Number(r)
+}
+
+// ---------------------------------------------------------------------------
+// Datenbank-Funktionen (Filmabend)
+// ---------------------------------------------------------------------------
+
+/** Ohne Anmeldung – für Gäste, die nur den Link haben. */
+export function publicRpc<T>(fn: string, body: unknown): Promise<T> {
+  return request<T>(`/rest/v1/rpc/${fn}`, { method: "POST", body })
+}
+
+/** Mit Anmeldung (nur der Account-Inhaber). */
+export function authedRpc<T>(fn: string, body: unknown): Promise<T> {
+  return authed<T>(`/rest/v1/rpc/${fn}`, { method: "POST", body })
 }
 
 // ---------------------------------------------------------------------------

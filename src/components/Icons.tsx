@@ -105,3 +105,12 @@ export const IconGrid = (p: IconProps) => (
 export const IconGlobe = (p: IconProps) => (
   <Svg {...p}><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z" /></Svg>
 )
+export const IconUsers = (p: IconProps) => (
+  <Svg {...p}><circle cx="9" cy="8.5" r="3.3" /><path d="M2.8 19.5c.9-3 3.2-4.6 6.2-4.6s5.3 1.6 6.2 4.6" /><path d="M15.2 5.4a3.2 3.2 0 0 1 0 6.2M17.6 14.9c1.7.6 2.9 2.1 3.5 4.6" /></Svg>
+)
+export const IconHeart = (p: IconProps) => (
+  <Svg {...p}><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" /></Svg>
+)
+export const IconShare = (p: IconProps) => (
+  <Svg {...p}><path d="M12 14.5V3.8M8 7.5l4-4 4 4" /><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2" /></Svg>
+)

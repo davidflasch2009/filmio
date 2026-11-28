@@ -467,6 +467,36 @@ function browseUrl(source: BrowseSource): string {
   }
 }
 
+export interface DiscoverQuery {
+  /** Mindestens eins dieser Genres (leer = alle). */
+  genreIds: number[]
+  maxRuntime: number | null
+  /** TMDB-Anbieter-IDs (leer = egal); im Abo, gratis oder mit Werbung. */
+  providerIds: number[]
+  region: RegionCode
+  page: number
+}
+
+/** Bekannte Filme passend zu den Filtern des Filmabends, nach Beliebtheit. */
+export async function discoverMovies(q: DiscoverQuery): Promise<{ items: TmdbListItem[]; totalPages: number }> {
+  const p = new URLSearchParams({
+    language: "de-DE",
+    include_adult: "false",
+    sort_by: "popularity.desc",
+    "vote_count.gte": "150",
+    page: String(q.page),
+  })
+  if (q.genreIds.length) p.set("with_genres", q.genreIds.join("|"))
+  if (q.maxRuntime) p.set("with_runtime.lte", String(q.maxRuntime))
+  if (q.providerIds.length) {
+    p.set("watch_region", q.region)
+    p.set("with_watch_providers", q.providerIds.join("|"))
+    p.set("with_watch_monetization_types", "flatrate|free|ads")
+  }
+  const data = await request<{ results?: TmdbListItem[]; total_pages?: number }>(`${BASE}/discover/movie?${p}`)
+  return { items: (data.results ?? []).filter((r) => r.poster_path), totalPages: data.total_pages ?? 0 }
+}
+
 const listCache = new Map<string, TmdbListItem[]>()
 
 /** Eine Filmliste zum Stöbern (nur Einträge mit Poster). Pro Sitzung gecached. */
