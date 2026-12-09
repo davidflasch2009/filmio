@@ -17,6 +17,14 @@ const SORTS: { value: SortKey; label: string }[] = [
   { value: "title", label: "Titel A–Z" },
 ]
 
+type Origin = "" | "app" | "notes"
+
+const ORIGINS: { value: Origin; label: string }[] = [
+  { value: "", label: "Alle Bewertungen" },
+  { value: "app", label: "In Filmio bewertet" },
+  { value: "notes", label: "Aus Notizen" },
+]
+
 /** Markierung für Bewertungen, die aus den eigenen Notizen übernommen wurden. */
 const NOTES_MARKER = { icon: <IconNote />, label: "Bewertung aus meinen Notizen" }
 
@@ -40,8 +48,8 @@ export default function WatchedView({ films, onOpen, onRerate, onFindFilms }: Pr
   const [genre, setGenre] = useState("")
   const [minRating, setMinRating] = useState(0)
   const [query, setQuery] = useState("")
-  /** Nur Filme zeigen, deren Bewertung aus den eigenen Notizen stammt. */
-  const [notesOnly, setNotesOnly] = useState(false)
+  /** Herkunft der Bewertung: alle, nur in Filmio bewertet oder nur aus den eigenen Notizen. */
+  const [origin, setOrigin] = useState<Origin>("")
   /** Eigene Liste („“ = alle). */
   const [tag, setTag] = useState("")
 
@@ -63,7 +71,7 @@ export default function WatchedView({ films, onOpen, onRerate, onFindFilms }: Pr
     const list = watched.filter((f) =>
       (!genre || f.genres.includes(genre)) &&
       (f.rating ?? 0) >= minRating &&
-      (!notesOnly || f.fromNotes) &&
+      (!origin || (origin === "notes") === f.fromNotes) &&
       (!tag || (f.tags ?? []).includes(tag)) &&
       (!q || normalizeText(f.title).includes(q) || normalizeText(f.note).includes(q)))
 
@@ -88,21 +96,21 @@ export default function WatchedView({ films, onOpen, onRerate, onFindFilms }: Pr
         break
     }
     return sorted
-  }, [watched, sort, genre, minRating, query, notesOnly, tag])
+  }, [watched, sort, genre, minRating, query, origin, tag])
   const tags = useMemo(() => [...new Set(watched.flatMap((f) => f.tags ?? []))].sort((a, b) => a.localeCompare(b, "de")), [watched])
   // Liste gibt es nicht mehr (umbenannt/gelöscht) → Filter lösen.
   if (tag && !tags.includes(tag)) setTag("")
   const notesCount = watched.filter((f) => f.fromNotes).length
-  // Gibt es keine solchen Filme mehr, verschwindet der Umschalter – dann darf der Filter nicht hängen bleiben.
-  if (notesOnly && notesCount === 0) setNotesOnly(false)
+  // Ohne Notiz-Bewertungen ist alles in Filmio bewertet – dann verschwindet die Auswahl und der Filter darf nicht hängen bleiben.
+  if (origin && notesCount === 0) setOrigin("")
 
-  const filtered = genre !== "" || minRating !== 0 || query.trim() !== "" || notesOnly || tag !== ""
+  const filtered = genre !== "" || minRating !== 0 || query.trim() !== "" || origin !== "" || tag !== ""
 
   function resetFilters() {
     setGenre("")
     setMinRating(0)
     setQuery("")
-    setNotesOnly(false)
+    setOrigin("")
     setTag("")
   }
 
@@ -141,14 +149,7 @@ export default function WatchedView({ films, onOpen, onRerate, onFindFilms }: Pr
                 />
               )}
               {notesCount > 0 && (
-                <button
-                  type="button"
-                  className={`chip chip-toggle${notesOnly ? " chip-active" : ""}`}
-                  aria-pressed={notesOnly}
-                  onClick={() => setNotesOnly((v) => !v)}
-                >
-                  <IconNote /><span className="chip-text">Aus Notizen</span>
-                </button>
+                <FilterChip id="watched-origin" label="Bewertet" options={ORIGINS} value={origin} onChange={setOrigin} active={origin !== ""} idleLabel="Bewertet" />
               )}
             </div>
           </>
