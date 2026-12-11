@@ -21,6 +21,7 @@ export interface Film {
   updatedAt?: string              // ISO-Datum der letzten eigenen Änderung (für den Abgleich zwischen Geräten)
   release?: ReleaseInfo           // Erscheinungstermine; fehlt = noch nicht von TMDB geholt
   priority?: boolean              // Watchlist: „unbedingt bald“ – steht oben
+  starred?: boolean               // Gesehen: hat mir besonders gefallen – unabhängig von der Bewertung
   rewatches?: string[]            // weitere Male gesehen (ISO-Datum), zusätzlich zu watchedAt
   tags?: string[]                 // eigene Listen, z.B. „Weihnachten“
 }

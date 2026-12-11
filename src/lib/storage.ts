@@ -111,6 +111,7 @@ function checkFilm(x: unknown): FilmCheck {
   if (!(f.backdropPath === undefined || isNullableString(f.backdropPath))) return fail("backdropPath", "Text oder null")
   if (!(f.updatedAt === undefined || isIsoDate(f.updatedAt))) return fail("updatedAt", "ISO-Datum")
   if (!(f.priority === undefined || typeof f.priority === "boolean")) return fail("priority", "true/false")
+  if (!(f.starred === undefined || typeof f.starred === "boolean")) return fail("starred", "true/false")
   if (!(f.tags === undefined || (Array.isArray(f.tags) && f.tags.every((t) => typeof t === "string"))))
     return fail("tags", "Liste von Texten")
   if (!(f.rewatches === undefined || (Array.isArray(f.rewatches) && f.rewatches.every(isIsoDate))))
@@ -141,6 +142,7 @@ function checkFilm(x: unknown): FilmCheck {
       ...(f.updatedAt === undefined ? {} : { updatedAt: f.updatedAt }),
       ...(release ? { release } : {}),
       ...(f.priority ? { priority: true } : {}),
+      ...(f.starred ? { starred: true } : {}),
       ...(Array.isArray(f.rewatches) && f.rewatches.length ? { rewatches: [...(f.rewatches as string[])] } : {}),
       ...(Array.isArray(f.tags) && f.tags.length ? { tags: cleanTags(f.tags as string[]) } : {}),
     },

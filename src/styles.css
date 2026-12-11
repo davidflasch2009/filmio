@@ -194,10 +194,13 @@ div.card-main { cursor: default; }
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .poster-marker .ic { width: 14px; height: 14px; stroke-width: 2; }
+.poster-marker-below { top: 34px; }
 [data-grid="s"] .poster-marker { top: 4px; right: 4px; width: 18px; height: 18px; }
 [data-grid="s"] .poster-marker .ic { width: 11px; height: 11px; }
 [data-grid="l"] .poster-marker { top: 8px; right: 8px; width: 28px; height: 28px; }
 [data-grid="l"] .poster-marker .ic { width: 16px; height: 16px; }
+[data-grid="s"] .poster-marker-below { top: 25px; }
+[data-grid="l"] .poster-marker-below { top: 40px; }
 .card-text { display: flex; flex-direction: column; gap: 4px; padding-top: 9px; min-width: 0; }
 .card-title {
   font-size: 13px; font-weight: 600; line-height: 1.25;
@@ -285,6 +288,9 @@ div.card-main { cursor: default; }
   background: rgba(255, 255, 255, 0.14); color: var(--fg); font-size: 12px; font-weight: 600;
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
+.hero-starred { display: inline-flex; align-items: center; gap: 3px; margin-left: 7px; color: var(--accent); }
+.hero-starred::before { content: "·"; margin-right: 4px; color: var(--fg); }
+.hero-starred .ic { width: 12px; height: 12px; }
 .detail-title { font: 700 30px/1.08 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
 .detail-meta { margin-top: 6px; color: rgba(255, 255, 255, 0.72); font-size: 14px; }
 
@@ -573,6 +579,7 @@ div.card-main { cursor: default; }
 .browse-hero-title { font: 700 24px/1.15 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
 .browse-hero-meta { color: rgba(255,255,255,.75); font-size: 13px; }
 .browse-hero .poster-marker { z-index: 2; top: 12px; right: 12px; }
+.browse-hero .poster-marker-below { top: 40px; }
 .browse-hero-skeleton { cursor: default; animation: pulse 1.4s ease-in-out infinite; }
 
 /* ---------- Detailseite: Zusatzbereiche ---------- */

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import type { Film } from "../types"
 import { yearFromDate, type TmdbListItem } from "../lib/tmdb"
-import { Poster } from "./FilmCard"
+import { Poster, StarMarker } from "./FilmCard"
 import { IconBookmark, IconCheck, IconHistory } from "./Icons"
 
 /** Kleines Symbol in der Poster-Ecke: Der Film ist schon in deiner Liste. */
@@ -12,7 +12,12 @@ export function StatusMarker({ film }: { film: Film | undefined }) {
     : film.rating === null
       ? [<IconHistory key="i" />, "Früher gesehen"]
       : [<IconCheck key="i" />, "Gesehen"]
-  return <span className="poster-marker" role="img" aria-label={label} title={label}>{icon}</span>
+  return (
+    <>
+      <span className="poster-marker" role="img" aria-label={label} title={label}>{icon}</span>
+      {film.starred && <StarMarker below />}
+    </>
+  )
 }
 
 interface Props {

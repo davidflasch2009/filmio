@@ -131,6 +131,7 @@ src/
 - **Mitteilungen** (Mehr → Mitteilungen): einmal am Tag, wenn ein Watchlist-Film neu bei deinen Diensten läuft
   oder im gewählten Land ins Kino kommt; Antippen öffnet den Film
 - **Mehrfach gesehen**: „Nochmal gesehen“ auf der Detailseite, Daten änderbar; zählt in Statistik und „Zuletzt gesehen“
+- **Stern**: Filme, die besonders gefallen haben, bekommen auf der Detailseite einen Stern – unabhängig von der Bewertung; Markierung am Poster, Filter „Mit Stern“ in „Gesehen“
 - **Statistik** unter Mehr: Anzahl, Stunden, Schnitt, Sterne-Verteilung, beste Filme, Lieblingsgenres, Jahrzehnte, häufigste Ja-Antworten
 
 ## Design

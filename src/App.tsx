@@ -355,7 +355,7 @@ function FilmApp({ account, onSignOut }: { account: string; onSignOut: () => voi
   function moveToWatchlist(film: Film) {
     if (film.rating !== null &&
       !window.confirm(`„${film.title}“ zurück auf die Watchlist schieben? Bewertung und Antworten werden entfernt.`)) return
-    if (persist(() => updateFilm(film.tmdbId, { status: "watchlist", rating: null, answers: null, watchedAt: null, fromNotes: false, rewatches: [] }))) {
+    if (persist(() => updateFilm(film.tmdbId, { status: "watchlist", rating: null, answers: null, watchedAt: null, fromNotes: false, rewatches: [], starred: undefined }))) {
       notify(`„${film.title}“ ist wieder auf der Watchlist.`)
     }
   }
@@ -382,6 +382,12 @@ function FilmApp({ account, onSignOut }: { account: string; onSignOut: () => voi
   function togglePriority(film: Film) {
     if (persist(() => updateFilm(film.tmdbId, { priority: film.priority ? undefined : true }))) {
       notify(film.priority ? "Priorität entfernt" : `„${film.title}“ steht jetzt oben auf der Watchlist.`)
+    }
+  }
+
+  function toggleStarred(film: Film) {
+    if (persist(() => updateFilm(film.tmdbId, { starred: film.starred ? undefined : true }))) {
+      notify(film.starred ? "Stern entfernt" : `★ „${film.title}“ hat einen Stern.`)
     }
   }
 
@@ -563,6 +569,7 @@ function FilmApp({ account, onSignOut }: { account: string; onSignOut: () => voi
           onSetFromNotes={setFromNotes}
           onSaveWithoutRating={saveWithoutRating}
           onTogglePriority={togglePriority}
+          onToggleStarred={toggleStarred}
           onSetRewatches={setRewatches}
           onSetTags={setTags}
           seriesStart={seriesStart}

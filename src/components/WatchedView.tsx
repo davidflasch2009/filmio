@@ -5,7 +5,7 @@ import FilmCard from "./FilmCard"
 import FilterChip from "./FilterChip"
 import ViewHeader from "./ViewHeader"
 import SearchField from "./SearchField"
-import { IconNote } from "./Icons"
+import { IconNote, IconStarFilled } from "./Icons"
 
 type SortKey = "rating-desc" | "rating-asc" | "added-desc" | "watched-desc" | "title"
 
@@ -52,6 +52,8 @@ export default function WatchedView({ films, onOpen, onRerate, onFindFilms }: Pr
   const [origin, setOrigin] = useState<Origin>("")
   /** Eigene Liste („“ = alle). */
   const [tag, setTag] = useState("")
+  /** Nur Filme mit Stern. */
+  const [starredOnly, setStarredOnly] = useState(false)
 
   // Gesehene Filme ohne Bewertung stehen im Tab „Früher“.
   const watched = useMemo(() => films.filter((f) => f.status === "watched" && f.rating !== null), [films])
@@ -73,6 +75,7 @@ export default function WatchedView({ films, onOpen, onRerate, onFindFilms }: Pr
       (f.rating ?? 0) >= minRating &&
       (!origin || (origin === "notes") === f.fromNotes) &&
       (!tag || (f.tags ?? []).includes(tag)) &&
+      (!starredOnly || !!f.starred) &&
       (!q || normalizeText(f.title).includes(q) || normalizeText(f.note).includes(q)))
 
     const sorted = [...list]
@@ -96,15 +99,17 @@ export default function WatchedView({ films, onOpen, onRerate, onFindFilms }: Pr
         break
     }
     return sorted
-  }, [watched, sort, genre, minRating, query, origin, tag])
+  }, [watched, sort, genre, minRating, query, origin, tag, starredOnly])
   const tags = useMemo(() => [...new Set(watched.flatMap((f) => f.tags ?? []))].sort((a, b) => a.localeCompare(b, "de")), [watched])
   // Liste gibt es nicht mehr (umbenannt/gelöscht) → Filter lösen.
   if (tag && !tags.includes(tag)) setTag("")
   const notesCount = watched.filter((f) => f.fromNotes).length
   // Ohne Notiz-Bewertungen ist alles in Filmio bewertet – dann verschwindet die Auswahl und der Filter darf nicht hängen bleiben.
   if (origin && notesCount === 0) setOrigin("")
+  const starredCount = watched.filter((f) => f.starred).length
+  if (starredOnly && starredCount === 0) setStarredOnly(false)
 
-  const filtered = genre !== "" || minRating !== 0 || query.trim() !== "" || origin !== "" || tag !== ""
+  const filtered = genre !== "" || minRating !== 0 || query.trim() !== "" || origin !== "" || tag !== "" || starredOnly
 
   function resetFilters() {
     setGenre("")
@@ -112,6 +117,7 @@ export default function WatchedView({ films, onOpen, onRerate, onFindFilms }: Pr
     setQuery("")
     setOrigin("")
     setTag("")
+    setStarredOnly(false)
   }
 
   return (
@@ -124,6 +130,11 @@ export default function WatchedView({ films, onOpen, onRerate, onFindFilms }: Pr
               {notesCount > 0 && (
                 <button type="button" className="chip chip-rerate" onClick={onRerate}>
                   <IconNote /><span className="chip-text">Nachbewerten · {notesCount}</span>
+                </button>
+              )}
+              {starredCount > 0 && (
+                <button type="button" className={`chip chip-toggle${starredOnly ? " chip-active" : ""}`} aria-pressed={starredOnly} onClick={() => setStarredOnly((s) => !s)}>
+                  <IconStarFilled /><span className="chip-text">Mit Stern · {starredCount}</span>
                 </button>
               )}
               <FilterChip id="watched-sort" label="Sortieren" options={SORTS} value={sort} onChange={setSort} active={sort !== "rating-desc"} />
@@ -182,6 +193,7 @@ export default function WatchedView({ films, onOpen, onRerate, onFindFilms }: Pr
                   rating={f.rating}
                   ratingMuted={f.fromNotes}
                   marker={f.fromNotes ? NOTES_MARKER : undefined}
+                  starred={f.starred}
                   onOpen={() => onOpen(f)}
                 />
               ))}

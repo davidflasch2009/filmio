@@ -42,7 +42,7 @@ export default function EarlierView({ films, onOpen, onFindFilms }: Props) {
       ) : (
         <div className="grid">
           {visible.map((f) => (
-            <FilmCard key={f.tmdbId} title={f.title} year={f.year} posterPath={f.posterPath} onOpen={() => onOpen(f)} />
+            <FilmCard key={f.tmdbId} title={f.title} year={f.year} posterPath={f.posterPath} starred={f.starred} onOpen={() => onOpen(f)} />
           ))}
         </div>
       )}

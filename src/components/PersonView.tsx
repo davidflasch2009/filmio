@@ -56,6 +56,7 @@ export default function PersonView({ person, films, onOpen, onClose }: Props) {
                 posterPath={m.poster_path}
                 rating={saved?.status === "watched" ? saved.rating : undefined}
                 marker={statusMarker(saved)}
+                starred={saved?.starred}
                 onOpen={() => onOpen(m)}
               />
             )

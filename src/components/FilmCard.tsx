@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react"
 import { posterUrl } from "../lib/tmdb"
 import StarRating from "./StarRating"
-import { IconPlus } from "./Icons"
+import { IconPlus, IconStarFilled } from "./Icons"
 
 interface PosterProps {
   path: string | null
@@ -48,6 +48,15 @@ export function Poster({ path, title, variant = "thumb" }: PosterProps) {
   )
 }
 
+/** Stern-Symbol am Poster; below = unter einer anderen Markierung. */
+export function StarMarker({ below }: { below: boolean }) {
+  return (
+    <span className={`poster-marker${below ? " poster-marker-below" : ""}`} role="img" aria-label="Mit Stern" title="Mit Stern">
+      <IconStarFilled />
+    </span>
+  )
+}
+
 interface Props {
   title: string
   year: number | null
@@ -58,6 +67,8 @@ interface Props {
   badge?: ReactNode
   /** Kleines Symbol in der Poster-Ecke (z.B. „aus meinen Notizen“); label für Screenreader/Tooltip. */
   marker?: { icon: ReactNode; label: string }
+  /** Film mit Stern (hat mir besonders gefallen): eigenes Symbol unter der Markierung. */
+  starred?: boolean
   /** Logos (z.B. meine Dienste, bei denen der Film läuft) unten auf dem Poster. */
   logos?: { src: string; name: string }[]
   onOpen?: () => void
@@ -69,13 +80,14 @@ interface Props {
 }
 
 /** Karte für Listen und Suchtreffer: Poster, Titel, Sterne + Jahr, optional Hinweis und Buttons. */
-export default function FilmCard({ title, year, posterPath, rating, ratingMuted, badge, marker, logos, onOpen, look, actionLabel, children }: Props) {
+export default function FilmCard({ title, year, posterPath, rating, ratingMuted, badge, marker, starred, logos, onOpen, look, actionLabel, children }: Props) {
   const body = (
     <>
       <span className="poster-wrap">
         <Poster path={posterPath} title={title} />
         {look === "suggest" && <span className="poster-add" aria-hidden="true"><IconPlus /></span>}
         {marker && <span className="poster-marker" role="img" aria-label={marker.label} title={marker.label}>{marker.icon}</span>}
+        {starred && <StarMarker below={!!marker} />}
         {logos && logos.length > 0 && (
           <span className="poster-logos" role="img" aria-label={`Läuft bei ${logos.map((l) => l.name).join(", ")}`}>
             {logos.slice(0, 2).map((l) => <img key={l.src} src={l.src} alt="" loading="lazy" />)}

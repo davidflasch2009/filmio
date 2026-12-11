@@ -116,6 +116,7 @@ export default function SearchView({ films, region, active, onOpenItem, onOpenPe
             posterPath={r.poster_path}
             rating={saved?.status === "watched" ? saved.rating : undefined}
             marker={statusMarker(saved)}
+            starred={saved?.starred}
             onOpen={() => onOpenItem(r)}
           />
         )

@@ -18,7 +18,7 @@ import TagEditor from "./TagEditor"
 import CinemaSessions from "./CinemaSessions"
 import {
   IconBookmark, IconCalendar, IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconFlag, IconFlagFilled, IconHistory, IconList,
-  IconMinus, IconMore, IconNote, IconPlay, IconPlus, IconRepeat, IconTrash, IconX,
+  IconMinus, IconMore, IconNote, IconPlay, IconPlus, IconRepeat, IconStar, IconStarFilled, IconTrash, IconX,
 } from "./Icons"
 import { Poster } from "./FilmCard"
 
@@ -51,6 +51,8 @@ interface Props {
   /** Einen anderen Film öffnen (aus Filmreihe oder Empfehlungen). */
   onOpenItem: (item: TmdbListItem) => void
   onTogglePriority: (film: Film) => void
+  /** Stern: hat mir besonders gefallen (unabhängig von der Bewertung). */
+  onToggleStarred: (film: Film) => void
   /** Weitere Male gesehen: neue Liste der Daten (ISO). */
   onSetRewatches: (film: Film, rewatches: string[]) => void
   onSetTags: (film: Film, tags: string[]) => void
@@ -125,7 +127,7 @@ function Portrait({ path, name }: { path: string | null; name: string }) {
 export default function FilmDetail({
   film, saved, instant = false, initialScroll = 0, scrollerRef, region, services, cinema, films,
   onClose, onRate, onAddToWatchlist, onAddManyToWatchlist, onMoveToWatchlist, onDelete, onSaveNote, onSetFromNotes,
-  onSaveWithoutRating, onOpenItem, onTogglePriority, onSetRewatches, onSetTags, seriesStart, onSetSeriesStart,
+  onSaveWithoutRating, onOpenItem, onTogglePriority, onToggleStarred, onSetRewatches, onSetTags, seriesStart, onSetSeriesStart,
 }: Props) {
   const online = useOnline()
   useSwipeBack(scrollerRef, onClose)
@@ -268,6 +270,13 @@ export default function FilmDetail({
       </button>,
     )
   }
+  if (saved && watched) {
+    secondary.push(
+      <button key="star" type="button" className={`d-btn${film.starred ? " d-btn-on" : ""}`} aria-pressed={!!film.starred} onClick={() => onToggleStarred(film)}>
+        {film.starred ? <IconStarFilled /> : <IconStar />}<span>Stern</span>
+      </button>,
+    )
+  }
   if (watched) {
     secondary.push(
       <button key="again" type="button" className="d-btn" onClick={() => onSetRewatches(film, [...rewatches, new Date().toISOString()])}>
@@ -285,7 +294,12 @@ export default function FilmDetail({
 
   const heroText = (
     <div className="d-hero-text">
-      {saved && <span className="hero-status">{earlier ? "Früher gesehen" : film.status === "watched" ? "Gesehen" : "Watchlist"}</span>}
+      {saved && (
+        <span className="hero-status">
+          {earlier ? "Früher gesehen" : film.status === "watched" ? "Gesehen" : "Watchlist"}
+          {watched && film.starred && <span className="hero-starred"><IconStarFilled />Mit Stern</span>}
+        </span>
+      )}
       <h2 className="detail-title">{view.title}</h2>
       {metaLine && <p className="detail-meta">{metaLine}</p>}
       {ratingStars && (
